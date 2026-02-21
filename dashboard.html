@@ -2,26 +2,59 @@
 <html>
   <head>
     <meta charset="UTF-8" />
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Dashboard</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
+
     <link rel="manifest" href="manifest.json" />
+
     <script src="assets/js/config.js"></script>
     <script src="assets/js/api.js"></script>
     <script src="assets/js/auth.js"></script>
+
+    <style>
+      .fade-in {
+        animation: fadeIn 0.7s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .loading-spin {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
   </head>
+
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("service-worker.js");
     }
   </script>
-  <body class="bg-gray-100">
-    <!-- NAVBAR RESPONSIVE -->
 
-    <div class="bg-blue-600 text-white">
+  <body class="bg-gray-100">
+    <!-- NAVBAR -->
+
+    <div class="bg-blue-600 text-white shadow-md">
       <div
         class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:justify-between sm:items-center p-4 gap-2"
       >
@@ -44,17 +77,22 @@
     <!-- CONTENT -->
 
     <div class="p-4 sm:p-6 max-w-7xl mx-auto">
-      <h1 class="text-xl sm:text-2xl font-bold mb-4">Dashboard Keuangan</h1>
+      <h1 class="text-xl sm:text-2xl font-bold mb-4 fade-in">
+        Dashboard Keuangan
+      </h1>
 
-      <!-- FILTER RESPONSIVE -->
+      <!-- FILTER -->
 
       <div class="flex flex-col sm:flex-row gap-2 sm:gap-4 mb-4">
         <select
           id="filterTahun"
-          class="border p-2 rounded w-full sm:w-auto"
+          class="border p-2 rounded w-full sm:w-auto transition hover:shadow"
         ></select>
 
-        <select id="filterBulan" class="border p-2 rounded w-full sm:w-auto">
+        <select
+          id="filterBulan"
+          class="border p-2 rounded w-full sm:w-auto transition hover:shadow"
+        >
           <option value="">Semua Bulan</option>
 
           <option value="0">Januari</option>
@@ -72,17 +110,61 @@
         </select>
 
         <button
-          onclick="loadDashboard()"
-          class="bg-blue-500 text-white px-4 py-2 rounded w-full sm:w-auto"
+          id="btnFilter"
+          onclick="filterClick()"
+          class="bg-blue-500 text-white px-4 py-2 rounded w-full sm:w-auto transition duration-300 hover:bg-blue-600 active:scale-95 flex justify-center items-center gap-2"
         >
-          Filter
+          <span id="btnText"> Filter </span>
+
+          <svg
+            id="btnLoading"
+            class="w-5 h-5 loading-spin hidden"
+            fill="none"
+            stroke="white"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+              stroke-width="4"
+              class="opacity-25"
+            />
+
+            <path d="M4 12a8 8 0 018-8" stroke-width="4" class="opacity-75" />
+          </svg>
         </button>
       </div>
 
-      <!-- CARD RESPONSIVE -->
+      <!-- LOADING GLOBAL -->
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-4 shadow rounded">
+      <div
+        id="globalLoading"
+        class="hidden flex justify-center items-center mt-10 fade-in"
+      >
+        <div class="bg-white p-6 rounded shadow flex items-center gap-3">
+          <svg
+            class="w-6 h-6 loading-spin text-blue-500"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <circle cx="12" cy="12" r="10" stroke-width="4" />
+          </svg>
+
+          Memuat data...
+        </div>
+      </div>
+
+      <!-- CARD -->
+
+      <div
+        id="cardContainer"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 fade-in"
+      >
+        <div
+          class="bg-white p-4 shadow rounded transition hover:shadow-lg hover:scale-105"
+        >
           <div class="text-gray-500 text-sm">Saldo Saat Ini</div>
 
           <div
@@ -93,7 +175,9 @@
           </div>
         </div>
 
-        <div class="bg-white p-4 shadow rounded">
+        <div
+          class="bg-white p-4 shadow rounded transition hover:shadow-lg hover:scale-105"
+        >
           <div class="text-gray-500 text-sm">Total Pemasukan</div>
 
           <div
@@ -104,7 +188,9 @@
           </div>
         </div>
 
-        <div class="bg-white p-4 shadow rounded">
+        <div
+          class="bg-white p-4 shadow rounded transition hover:shadow-lg hover:scale-105"
+        >
           <div class="text-gray-500 text-sm">Total Pengeluaran</div>
 
           <div
@@ -115,7 +201,9 @@
           </div>
         </div>
 
-        <div class="bg-white p-4 shadow rounded">
+        <div
+          class="bg-white p-4 shadow rounded transition hover:shadow-lg hover:scale-105"
+        >
           <div class="text-gray-500 text-sm">Selisih</div>
 
           <div
@@ -127,6 +215,36 @@
         </div>
       </div>
     </div>
+
+    <script>
+      async function filterClick() {
+        let btnText = document.getElementById("btnText");
+
+        let btnLoading = document.getElementById("btnLoading");
+
+        let globalLoading = document.getElementById("globalLoading");
+
+        let card = document.getElementById("cardContainer");
+
+        btnText.innerText = "Memproses...";
+
+        btnLoading.classList.remove("hidden");
+
+        globalLoading.classList.remove("hidden");
+
+        card.classList.add("opacity-50");
+
+        await loadDashboard();
+
+        btnText.innerText = "Filter";
+
+        btnLoading.classList.add("hidden");
+
+        globalLoading.classList.add("hidden");
+
+        card.classList.remove("opacity-50");
+      }
+    </script>
 
     <script src="assets/js/dashboard.js"></script>
   </body>

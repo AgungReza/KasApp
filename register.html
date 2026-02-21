@@ -10,43 +10,165 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     <script src="assets/js/config.js"></script>
-    <link rel="manifest" href="manifest.json" />
+
     <script src="assets/js/api.js"></script>
+
+    <link rel="manifest" href="manifest.json" />
+
+    <style>
+      .fade-in {
+        animation: fadeIn 0.8s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .loading-spin {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .shake {
+        animation: shake 0.4s;
+      }
+
+      @keyframes shake {
+        0% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-5px);
+        }
+        50% {
+          transform: translateX(5px);
+        }
+        75% {
+          transform: translateX(-5px);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+
+      .success {
+        animation: successPop 0.5s ease;
+      }
+
+      @keyframes successPop {
+        0% {
+          transform: scale(0.8);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+    </style>
   </head>
+
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("service-worker.js");
     }
   </script>
-  <body class="bg-gray-100 flex justify-center items-center min-h-screen">
-    <div class="bg-white p-6 shadow w-full max-w-sm rounded">
-      <h1 class="text-xl mb-4 font-bold text-center">Register</h1>
+
+  <body class="bg-gray-100 flex justify-center items-center min-h-screen p-4">
+    <!-- LOADING OVERLAY -->
+
+    <div
+      id="loadingOverlay"
+      class="hidden fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50"
+    >
+      <div class="bg-white p-6 rounded shadow flex items-center gap-3 fade-in">
+        <svg
+          class="w-6 h-6 loading-spin text-green-500"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <circle cx="12" cy="12" r="10" stroke-width="4" />
+        </svg>
+
+        Memproses pendaftaran...
+      </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+
+    <div
+      id="successModal"
+      class="hidden fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50"
+    >
+      <div class="bg-white p-6 rounded shadow text-center success">
+        <div class="text-green-500 text-4xl mb-2">✔</div>
+
+        <div class="font-bold">Register Berhasil</div>
+
+        <div class="text-sm text-gray-500 mb-3">Mengalihkan ke login...</div>
+      </div>
+    </div>
+
+    <!-- CARD -->
+
+    <div
+      id="registerCard"
+      class="bg-white p-6 shadow w-full max-w-sm rounded fade-in transition duration-300"
+    >
+      <h1 class="text-xl mb-4 font-bold text-center">Register KasApp</h1>
 
       <input
         id="gmail"
         type="email"
-        class="border p-2 w-full mb-2 rounded"
         placeholder="Gmail Anda"
+        class="border p-2 w-full mb-2 rounded transition focus:ring-2 focus:ring-green-400 focus:outline-none"
       />
 
       <input
         id="username"
-        class="border p-2 w-full mb-2 rounded"
         placeholder="Username"
+        class="border p-2 w-full mb-2 rounded transition focus:ring-2 focus:ring-green-400 focus:outline-none"
       />
 
       <input
         id="password"
         type="password"
-        class="border p-2 w-full mb-4 rounded"
         placeholder="Password"
+        class="border p-2 w-full mb-4 rounded transition focus:ring-2 focus:ring-green-400 focus:outline-none"
       />
 
       <button
+        id="registerBtn"
         onclick="register()"
-        class="bg-green-500 text-white w-full p-2 rounded hover:bg-green-600"
+        class="bg-green-500 text-white w-full p-2 rounded hover:bg-green-600 active:scale-95 transition flex justify-center items-center gap-2"
       >
-        Register
+        <span id="btnText"> Register </span>
+
+        <svg
+          id="btnLoading"
+          class="w-5 h-5 loading-spin hidden"
+          fill="none"
+          stroke="white"
+          viewBox="0 0 24 24"
+        >
+          <circle cx="12" cy="12" r="10" stroke-width="4" />
+        </svg>
       </button>
 
       <div class="text-center mt-3">
@@ -58,11 +180,29 @@
 
     <script>
       async function register() {
+        let overlay = document.getElementById("loadingOverlay");
+
+        let btnText = document.getElementById("btnText");
+
+        let btnLoading = document.getElementById("btnLoading");
+
+        let card = document.getElementById("registerCard");
+
+        let success = document.getElementById("successModal");
+
         if (!gmail.value || !username.value || !password.value) {
-          alert("Lengkapi data");
+          card.classList.add("shake");
+
+          setTimeout(() => card.classList.remove("shake"), 400);
 
           return;
         }
+
+        btnText.innerText = "Memproses...";
+
+        btnLoading.classList.remove("hidden");
+
+        overlay.classList.remove("hidden");
 
         const res = await API("register", {
           gmail: gmail.value,
@@ -72,13 +212,29 @@
           password: password.value,
         });
 
-        if (res.status == "success") {
-          alert("Register berhasil");
+        btnText.innerText = "Register";
 
-          location = "login.html";
+        btnLoading.classList.add("hidden");
+
+        overlay.classList.add("hidden");
+
+        if (res.status == "success") {
+          success.classList.remove("hidden");
+
+          setTimeout(() => {
+            location = "login.html";
+          }, 1500);
         } else if (res.status == "gmail_exists") {
+          card.classList.add("shake");
+
+          setTimeout(() => card.classList.remove("shake"), 400);
+
           alert("Gmail sudah terdaftar");
         } else {
+          card.classList.add("shake");
+
+          setTimeout(() => card.classList.remove("shake"), 400);
+
           alert("Register gagal");
         }
       }

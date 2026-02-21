@@ -11,42 +11,136 @@
 
     <script src="assets/js/config.js"></script>
 
+    <script src="assets/js/api.js"></script>
+
     <link rel="manifest" href="./manifest.json" />
 
-    <script src="assets/js/api.js"></script>
+    <style>
+      .fade-in {
+        animation: fadeIn 0.8s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+
+          transform: translateY(20px);
+        }
+
+        to {
+          opacity: 1;
+
+          transform: translateY(0);
+        }
+      }
+
+      .loading-spin {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0);
+        }
+
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .shake {
+        animation: shake 0.4s;
+      }
+
+      @keyframes shake {
+        0% {
+          transform: translateX(0);
+        }
+
+        25% {
+          transform: translateX(-5px);
+        }
+
+        50% {
+          transform: translateX(5px);
+        }
+
+        75% {
+          transform: translateX(-5px);
+        }
+
+        100% {
+          transform: translateX(0);
+        }
+      }
+    </style>
   </head>
+
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("service-worker.js");
     }
   </script>
-  <body class="bg-gray-100 flex justify-center items-center min-h-screen">
-    <div class="bg-white p-6 shadow w-full max-w-sm rounded">
-      <h1 class="text-xl mb-4 font-bold text-center">Login</h1>
 
-      <!-- GMAIL -->
+  <body class="bg-gray-100 flex justify-center items-center min-h-screen p-4">
+    <!-- LOADING OVERLAY -->
+
+    <div
+      id="loadingOverlay"
+      class="hidden fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50"
+    >
+      <div class="bg-white p-6 rounded shadow flex items-center gap-3 fade-in">
+        <svg
+          class="w-6 h-6 loading-spin text-blue-500"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <circle cx="12" cy="12" r="10" stroke-width="4" />
+        </svg>
+
+        Memproses login...
+      </div>
+    </div>
+
+    <!-- CARD LOGIN -->
+
+    <div
+      id="loginCard"
+      class="bg-white p-6 shadow w-full max-w-sm rounded fade-in transition duration-300"
+    >
+      <h1 class="text-xl mb-4 font-bold text-center">Login KasApp</h1>
 
       <input
         id="gmail"
         type="email"
-        class="border p-2 w-full mb-2 rounded"
         placeholder="Gmail Anda"
+        class="border p-2 w-full mb-2 rounded transition focus:ring-2 focus:ring-blue-400 focus:outline-none"
       />
-
-      <!-- PASSWORD -->
 
       <input
         id="password"
         type="password"
-        class="border p-2 w-full mb-4 rounded"
         placeholder="Password"
+        class="border p-2 w-full mb-4 rounded transition focus:ring-2 focus:ring-blue-400 focus:outline-none"
       />
 
       <button
+        id="loginBtn"
         onclick="login()"
-        class="bg-blue-500 text-white w-full p-2 rounded hover:bg-blue-600"
+        class="bg-blue-500 text-white w-full p-2 rounded hover:bg-blue-600 active:scale-95 transition flex justify-center items-center gap-2"
       >
-        Login
+        <span id="btnText"> Login </span>
+
+        <svg
+          id="btnLoading"
+          class="w-5 h-5 loading-spin hidden"
+          fill="none"
+          stroke="white"
+          viewBox="0 0 24 24"
+        >
+          <circle cx="12" cy="12" r="10" stroke-width="4" />
+        </svg>
       </button>
 
       <div class="text-center mt-3">
@@ -58,11 +152,27 @@
 
     <script>
       async function login() {
+        let overlay = document.getElementById("loadingOverlay");
+
+        let btnText = document.getElementById("btnText");
+
+        let btnLoading = document.getElementById("btnLoading");
+
+        let card = document.getElementById("loginCard");
+
         if (!gmail.value || !password.value) {
-          alert("Lengkapi data");
+          card.classList.add("shake");
+
+          setTimeout(() => card.classList.remove("shake"), 400);
 
           return;
         }
+
+        btnText.innerText = "Memproses...";
+
+        btnLoading.classList.remove("hidden");
+
+        overlay.classList.remove("hidden");
 
         const res = await API("login", {
           gmail: gmail.value,
@@ -70,11 +180,21 @@
           password: password.value,
         });
 
+        btnText.innerText = "Login";
+
+        btnLoading.classList.add("hidden");
+
+        overlay.classList.add("hidden");
+
         if (res.status == "success") {
           localStorage.user = JSON.stringify(res);
 
           location = "dashboard.html";
         } else {
+          card.classList.add("shake");
+
+          setTimeout(() => card.classList.remove("shake"), 400);
+
           alert("Login gagal");
         }
       }
