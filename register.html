@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Register - KasApp</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="assets/js/config.js"></script>
+    <link rel="manifest" href="manifest.json" />
+    <script src="assets/js/api.js"></script>
+  </head>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+  </script>
+  <body class="bg-gray-100 flex justify-center items-center min-h-screen">
+    <div class="bg-white p-6 shadow w-full max-w-sm rounded">
+      <h1 class="text-xl mb-4 font-bold text-center">Register</h1>
+
+      <input
+        id="gmail"
+        type="email"
+        class="border p-2 w-full mb-2 rounded"
+        placeholder="Gmail Anda"
+      />
+
+      <input
+        id="username"
+        class="border p-2 w-full mb-2 rounded"
+        placeholder="Username"
+      />
+
+      <input
+        id="password"
+        type="password"
+        class="border p-2 w-full mb-4 rounded"
+        placeholder="Password"
+      />
+
+      <button
+        onclick="register()"
+        class="bg-green-500 text-white w-full p-2 rounded hover:bg-green-600"
+      >
+        Register
+      </button>
+
+      <div class="text-center mt-3">
+        <a href="login.html" class="text-blue-500 hover:underline">
+          Sudah punya akun? Login
+        </a>
+      </div>
+    </div>
+
+    <script>
+      async function register() {
+        if (!gmail.value || !username.value || !password.value) {
+          alert("Lengkapi data");
+
+          return;
+        }
+
+        const res = await API("register", {
+          gmail: gmail.value,
+
+          username: username.value,
+
+          password: password.value,
+        });
+
+        if (res.status == "success") {
+          alert("Register berhasil");
+
+          location = "login.html";
+        } else if (res.status == "gmail_exists") {
+          alert("Gmail sudah terdaftar");
+        } else {
+          alert("Register gagal");
+        }
+      }
+    </script>
+  </body>
+</html>

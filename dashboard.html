@@ -1,0 +1,133 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Dashboard</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json" />
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+  </head>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+  </script>
+  <body class="bg-gray-100">
+    <!-- NAVBAR RESPONSIVE -->
+
+    <div class="bg-blue-600 text-white">
+      <div
+        class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:justify-between sm:items-center p-4 gap-2"
+      >
+        <div class="font-bold text-lg">Kas App</div>
+
+        <div class="flex flex-wrap gap-4 text-sm sm:text-base">
+          <a href="dashboard.html" class="hover:underline font-bold">
+            Dashboard
+          </a>
+
+          <a href="input.html" class="hover:underline"> Input </a>
+
+          <a href="riwayat.html" class="hover:underline"> Riwayat </a>
+
+          <button onclick="logout()" class="hover:underline">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+
+    <div class="p-4 sm:p-6 max-w-7xl mx-auto">
+      <h1 class="text-xl sm:text-2xl font-bold mb-4">Dashboard Keuangan</h1>
+
+      <!-- FILTER RESPONSIVE -->
+
+      <div class="flex flex-col sm:flex-row gap-2 sm:gap-4 mb-4">
+        <select
+          id="filterTahun"
+          class="border p-2 rounded w-full sm:w-auto"
+        ></select>
+
+        <select id="filterBulan" class="border p-2 rounded w-full sm:w-auto">
+          <option value="">Semua Bulan</option>
+
+          <option value="0">Januari</option>
+          <option value="1">Februari</option>
+          <option value="2">Maret</option>
+          <option value="3">April</option>
+          <option value="4">Mei</option>
+          <option value="5">Juni</option>
+          <option value="6">Juli</option>
+          <option value="7">Agustus</option>
+          <option value="8">September</option>
+          <option value="9">Oktober</option>
+          <option value="10">November</option>
+          <option value="11">Desember</option>
+        </select>
+
+        <button
+          onclick="loadDashboard()"
+          class="bg-blue-500 text-white px-4 py-2 rounded w-full sm:w-auto"
+        >
+          Filter
+        </button>
+      </div>
+
+      <!-- CARD RESPONSIVE -->
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 shadow rounded">
+          <div class="text-gray-500 text-sm">Saldo Saat Ini</div>
+
+          <div
+            id="saldo"
+            class="text-lg sm:text-xl font-bold text-green-600 mt-1"
+          >
+            Rp 0
+          </div>
+        </div>
+
+        <div class="bg-white p-4 shadow rounded">
+          <div class="text-gray-500 text-sm">Total Pemasukan</div>
+
+          <div
+            id="pemasukan"
+            class="text-lg sm:text-xl font-bold text-blue-600 mt-1"
+          >
+            Rp 0
+          </div>
+        </div>
+
+        <div class="bg-white p-4 shadow rounded">
+          <div class="text-gray-500 text-sm">Total Pengeluaran</div>
+
+          <div
+            id="pengeluaran"
+            class="text-lg sm:text-xl font-bold text-red-600 mt-1"
+          >
+            Rp 0
+          </div>
+        </div>
+
+        <div class="bg-white p-4 shadow rounded">
+          <div class="text-gray-500 text-sm">Selisih</div>
+
+          <div
+            id="selisih"
+            class="text-lg sm:text-xl font-bold text-purple-600 mt-1"
+          >
+            Rp 0
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/js/dashboard.js"></script>
+  </body>
+</html>

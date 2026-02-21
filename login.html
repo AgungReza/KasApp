@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Login - KasApp</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="assets/js/config.js"></script>
+
+    <link rel="manifest" href="./manifest.json" />
+
+    <script src="assets/js/api.js"></script>
+  </head>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+  </script>
+  <body class="bg-gray-100 flex justify-center items-center min-h-screen">
+    <div class="bg-white p-6 shadow w-full max-w-sm rounded">
+      <h1 class="text-xl mb-4 font-bold text-center">Login</h1>
+
+      <!-- GMAIL -->
+
+      <input
+        id="gmail"
+        type="email"
+        class="border p-2 w-full mb-2 rounded"
+        placeholder="Gmail Anda"
+      />
+
+      <!-- PASSWORD -->
+
+      <input
+        id="password"
+        type="password"
+        class="border p-2 w-full mb-4 rounded"
+        placeholder="Password"
+      />
+
+      <button
+        onclick="login()"
+        class="bg-blue-500 text-white w-full p-2 rounded hover:bg-blue-600"
+      >
+        Login
+      </button>
+
+      <div class="text-center mt-3">
+        <a href="register.html" class="text-blue-500 hover:underline">
+          Belum punya akun? Register
+        </a>
+      </div>
+    </div>
+
+    <script>
+      async function login() {
+        if (!gmail.value || !password.value) {
+          alert("Lengkapi data");
+
+          return;
+        }
+
+        const res = await API("login", {
+          gmail: gmail.value,
+
+          password: password.value,
+        });
+
+        if (res.status == "success") {
+          localStorage.user = JSON.stringify(res);
+
+          location = "dashboard.html";
+        } else {
+          alert("Login gagal");
+        }
+      }
+    </script>
+  </body>
+</html>

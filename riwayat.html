@@ -1,0 +1,269 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Riwayat Transaksi</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json" />
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+  </head>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+  </script>
+
+  <body class="bg-gray-100">
+    <!-- NAVBAR RESPONSIVE -->
+
+    <div class="bg-blue-600 text-white">
+      <div
+        class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:justify-between sm:items-center p-4 gap-2"
+      >
+        <div class="font-bold text-lg">Kas App</div>
+
+        <div class="flex flex-wrap gap-4 text-sm sm:text-base">
+          <a href="dashboard.html" class="hover:underline"> Dashboard </a>
+
+          <a href="input.html" class="hover:underline"> Input </a>
+
+          <a href="riwayat.html" class="hover:underline font-bold"> Riwayat </a>
+
+          <button onclick="logout()" class="hover:underline">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 sm:p-6 max-w-7xl mx-auto">
+      <h1 class="text-xl font-bold mb-4">Riwayat Transaksi</h1>
+
+      <!-- FILTER -->
+
+      <div class="grid sm:grid-cols-4 gap-2 mb-4">
+        <input
+          id="search"
+          placeholder="Search..."
+          class="border p-2 rounded w-full"
+          onkeyup="loadData()"
+        />
+
+        <select
+          id="filterTahun"
+          class="border p-2 rounded"
+          onchange="loadData()"
+        ></select>
+
+        <select
+          id="filterBulan"
+          class="border p-2 rounded"
+          onchange="loadData()"
+        >
+          <option value="">Semua Bulan</option>
+
+          <option value="0">Januari</option>
+          <option value="1">Februari</option>
+          <option value="2">Maret</option>
+          <option value="3">April</option>
+          <option value="4">Mei</option>
+          <option value="5">Juni</option>
+          <option value="6">Juli</option>
+          <option value="7">Agustus</option>
+          <option value="8">September</option>
+          <option value="9">Oktober</option>
+          <option value="10">November</option>
+          <option value="11">Desember</option>
+        </select>
+
+        <select
+          id="filterJenis"
+          class="border p-2 rounded"
+          onchange="loadData()"
+        >
+          <option value="">Semua Jenis</option>
+
+          <option value="pemasukan">Pemasukan</option>
+          <option value="pengeluaran">Pengeluaran</option>
+        </select>
+      </div>
+
+      <!-- TABLE -->
+
+      <div class="overflow-x-auto">
+        <table class="w-full bg-white shadow rounded">
+          <thead class="bg-gray-200">
+            <tr>
+              <th class="p-2 text-left">Tanggal</th>
+              <th class="p-2 text-left">Jenis</th>
+              <th class="p-2 text-left">Judul</th>
+              <th class="p-2 text-left">Nominal</th>
+              <th class="p-2 text-left">Aksi</th>
+            </tr>
+          </thead>
+
+          <tbody id="list"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      checkLogin();
+
+      init();
+
+      async function init() {
+        await loadTahun();
+        await loadData();
+      }
+
+      function formatTanggalDB(tanggalDB) {
+        const t = new Date(tanggalDB.replace(" ", "T"));
+
+        return t.toLocaleDateString("id-ID", {
+          weekday: "long",
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+        });
+      }
+
+      async function loadTahun() {
+        const user = getUser();
+
+        const data = await API("get", {
+          user_id: user.user_id,
+        });
+
+        const tahunSet = new Set();
+
+        data.forEach((d) => {
+          const t = new Date(d[2].replace(" ", "T"));
+
+          tahunSet.add(t.getFullYear());
+        });
+
+        const tahunArray = [...tahunSet].sort((a, b) => b - a);
+
+        let html = `<option value="">Semua Tahun</option>`;
+
+        tahunArray.forEach((t) => {
+          html += `<option value="${t}">${t}</option>`;
+        });
+
+        filterTahun.innerHTML = html;
+      }
+
+      async function loadData() {
+        const user = getUser();
+
+        const data = await API("get", {
+          user_id: user.user_id,
+        });
+
+        const searchValue = search.value.toLowerCase();
+
+        const tahun = filterTahun.value;
+
+        const bulan = filterBulan.value;
+
+        const jenis = filterJenis.value;
+
+        // urut terbaru
+        data.sort((a, b) => new Date(b[2]) - new Date(a[2]));
+
+        let html = "";
+
+        data.forEach((d) => {
+          const tgl = new Date(d[2].replace(" ", "T"));
+
+          const tahunData = tgl.getFullYear();
+
+          const bulanData = tgl.getMonth();
+
+          if (
+            (tahun === "" || tahunData == tahun) &&
+            (bulan === "" || bulanData == Number(bulan)) &&
+            (jenis === "" || d[3] === jenis) &&
+            d[4].toLowerCase().includes(searchValue)
+          ) {
+            html += `
+
+      <tr class="border-t hover:bg-gray-50">
+
+        <td class="p-2">
+
+          ${formatTanggalDB(d[2])}
+
+        </td>
+
+        <td class="p-2 capitalize">
+
+          ${d[3]}
+
+        </td>
+
+        <td class="p-2">
+
+          ${d[4]}
+
+        </td>
+
+        <td class="p-2 font-semibold">
+
+          Rp ${Number(d[5]).toLocaleString("id-ID")}
+
+        </td>
+
+        <td class="p-2">
+
+          <button
+
+            onclick="hapus('${d[0]}')"
+
+            class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded">
+
+            Delete
+
+          </button>
+
+        </td>
+
+      </tr>
+
+      `;
+          }
+        });
+
+        if (html === "") {
+          html = `
+
+      <tr>
+
+        <td colspan="5" class="text-center p-4 text-gray-500">
+
+          Tidak ada data
+
+        </td>
+
+      </tr>
+
+    `;
+        }
+
+        list.innerHTML = html;
+      }
+
+      async function hapus(id) {
+        if (!confirm("Yakin hapus?")) return;
+
+        await API("delete", { id });
+
+        loadData();
+      }
+    </script>
+  </body>
+</html>

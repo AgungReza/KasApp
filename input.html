@@ -1,0 +1,167 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Input Transaksi</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json" />
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/auth.js"></script>
+  </head>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+  </script>
+  <body class="bg-gray-100">
+    <!-- NAVBAR RESPONSIVE -->
+
+    <div class="bg-blue-600 text-white">
+      <div class="max-w-7xl mx-auto flex justify-between items-center p-4">
+        <h1 class="font-bold text-lg">Kas App</h1>
+
+        <div class="flex gap-4 text-sm sm:text-base">
+          <a href="dashboard.html" class="hover:underline"> Dashboard </a>
+
+          <a href="input.html" class="hover:underline font-bold"> Input </a>
+
+          <a href="riwayat.html" class="hover:underline"> Riwayat </a>
+
+          <button onclick="logout()" class="hover:underline">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+
+    <div class="p-4 sm:p-6">
+      <div class="bg-white shadow rounded-lg p-4 sm:p-6 max-w-lg mx-auto">
+        <h2 class="text-lg sm:text-xl font-bold mb-4">Input Transaksi</h2>
+
+        <!-- tanggal -->
+
+        <div class="mb-3">
+          <label class="text-sm"> Tanggal </label>
+
+          <input id="tanggal" type="date" class="border p-2 w-full rounded" />
+        </div>
+
+        <!-- jenis -->
+
+        <div class="mb-3">
+          <label class="text-sm"> Jenis </label>
+
+          <select id="jenis" class="border p-2 w-full rounded">
+            <option value="pemasukan">Pemasukan</option>
+
+            <option value="pengeluaran">Pengeluaran</option>
+          </select>
+        </div>
+
+        <!-- judul -->
+
+        <div class="mb-3">
+          <label class="text-sm"> Judul </label>
+
+          <input
+            id="judul"
+            class="border p-2 w-full rounded"
+            placeholder="Contoh: Gaji"
+          />
+        </div>
+
+        <!-- nominal -->
+
+        <div class="mb-3">
+          <label class="text-sm"> Nominal </label>
+
+          <input
+            id="nominal"
+            type="number"
+            class="border p-2 w-full rounded"
+            placeholder="Contoh: 500000"
+          />
+        </div>
+
+        <!-- keterangan -->
+
+        <div class="mb-4">
+          <label class="text-sm"> Keterangan </label>
+
+          <textarea
+            id="keterangan"
+            class="border p-2 w-full rounded"
+            rows="3"
+          ></textarea>
+        </div>
+
+        <!-- button -->
+
+        <button
+          id="btnSave"
+          onclick="save()"
+          class="bg-green-500 text-white w-full p-2 rounded hover:bg-green-600 transition"
+        >
+          Simpan
+        </button>
+      </div>
+    </div>
+
+    <script>
+      checkLogin();
+
+      tanggal.value = new Date().toISOString().split("T")[0];
+
+      let isSaving = false;
+
+      async function save() {
+        if (isSaving) return;
+
+        isSaving = true;
+
+        btnSave.disabled = true;
+
+        btnSave.innerText = "Menyimpan...";
+
+        const user = getUser();
+
+        const data = {
+          user_id: user.user_id,
+
+          tanggal: tanggal.value,
+
+          jenis: jenis.value,
+
+          judul: judul.value,
+
+          nominal: nominal.value,
+
+          keterangan: keterangan.value,
+        };
+
+        if (!data.tanggal || !data.judul || !data.nominal) {
+          alert("Lengkapi data");
+
+          btnSave.disabled = false;
+
+          btnSave.innerText = "Simpan";
+
+          isSaving = false;
+
+          return;
+        }
+
+        await API("add", data);
+
+        alert("Berhasil disimpan");
+
+        location = "riwayat.html";
+      }
+    </script>
+  </body>
+</html>
